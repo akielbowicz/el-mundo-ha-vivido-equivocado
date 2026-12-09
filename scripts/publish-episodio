@@ -18,14 +18,16 @@ PROG_DIR="${EPISODIOS_DIR:-$SCRIPT_DIR/materiales/programas}"
 
 usage() {
   cat >&2 <<EOF
-Uso: $(basename "$0") [--update] [NUMERO]
+Uso: $(basename "$0") [--update] [--no-transcribe] [NUMERO]
 
-Publica un episodio de materiales/programas/ en GitHub Releases.
+Publica un episodio de materiales/programas/ en GitHub Releases y encola la
+transcripción del audio (timestamps para hacer los cortes).
 
 Argumentos:
-  --update    Sobreescribe el asset de un release existente (versión editada)
-  --dry-run   Muestra qué haría sin publicar ni disparar deploy
-  NUMERO      Nro de episodio (ej: 001). Por defecto: el próximo sin publicar.
+  --update         Sobreescribe el asset de un release existente (versión editada)
+  --no-transcribe  No encola la transcripción
+  --dry-run        Muestra qué haría sin publicar ni disparar deploy
+  NUMERO           Nro de episodio (ej: 001). Por defecto: el próximo sin publicar.
 
 Variables:
   EPISODIOS_DIR   Directorio con los archivos de episodios
@@ -35,6 +37,7 @@ Ejemplos:
   ./scripts/publish-episodio              # próximo sin publicar
   ./scripts/publish-episodio 002          # episodio específico
   ./scripts/publish-episodio --update 001 # re-publica con versión editada
+  ./scripts/publish-episodio --no-transcribe 002
 EOF
   exit 0
 }
@@ -42,11 +45,13 @@ EOF
 # --- Args ---
 UPDATE=0
 DRY_RUN=0
+TRANSCRIBE=1
 NUM=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --update|-u) UPDATE=1; shift ;;
     --dry-run|-n) DRY_RUN=1; shift ;;
+    --no-transcribe|-T) TRANSCRIBE=0; shift ;;
     --help|-h)   usage ;;
     *)           NUM="$1"; shift ;;
   esac
@@ -204,9 +209,33 @@ else
   gh workflow run deploy.yml --repo "$REPO" >&2
 fi
 
+# --- Encolar transcripción (timestamps para los cortes de audio) ---
+# No se espera acá: la transcripción tarda decenas de minutos y la drena el
+# worker (timer systemd user) o `just transcripcion-run`.
+if [ "$TRANSCRIBE" -eq 0 ]; then
+  echo "  ⏭  Transcripción no encolada (--no-transcribe)." >&2
+elif [ "$DRY_RUN" -eq 1 ]; then
+  echo "  [dry-run] encolaría la transcripción de $BNAME" >&2
+else
+  echo "  Encolando transcripción (timestamps para cortes)..." >&2
+  # --update: el audio cambió (versión editada) → el transcript viejo no sirve
+  ENQUEUE_ARGS=()
+  [ "$UPDATE" -eq 1 ] && ENQUEUE_ARGS+=(--force)
+  if ! node "$SCRIPT_DIR/scripts/transcripcion-queue.mjs" enqueue "${ENQUEUE_ARGS[@]}" "$FILE" >&2; then
+    echo "  ⚠ No se pudo encolar la transcripción (no afecta la publicación)." >&2
+    echo "    Probá a mano: just transcribir-programa $NUM" >&2
+  fi
+fi
+
 echo "" >&2
 echo "  ✓ Listo: $TAG" >&2
 echo "" >&2
 echo "  Link compartible:" >&2
 echo "    https://github.com/$REPO/releases/download/$TAG/$BNAME" >&2
+echo "" >&2
+if [ "$TRANSCRIBE" -eq 1 ] && [ "$DRY_RUN" -eq 0 ]; then
+  echo "  Transcripción en cola. Estado / resultados:" >&2
+  echo "    just transcripcion-status" >&2
+  echo "    materiales/programas/<audio>-cortes.org" >&2
+fi
 echo "" >&2

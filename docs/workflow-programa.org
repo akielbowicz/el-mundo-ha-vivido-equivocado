@@ -123,8 +123,9 @@ Se usa ~scripts/publish-episodio~. Lee desde ~materiales/programas/~ y publica
 en GitHub Releases. Pipeline completo: si el episodio solo tiene WAV, lo
 convierte a MP3 V0 con ~scripts/to-mp3~ antes de publicar; al terminar,
 re-dispara el deploy del sitio (~gh workflow run deploy.yml~) para que el
-player aparezca en la página del episodio. Con ~--dry-run~ muestra qué haría
-sin publicar.
+player aparezca en la página del episodio, y encola la transcripción del audio
+(ver sección 4). Con ~--dry-run~ muestra qué haría sin publicar;
+~--no-transcribe~ evita encolar.
 
 Comandos:
 
@@ -137,7 +138,77 @@ Comandos:
 Crea (o actualiza) un release ~episodio-NNN~ con el audio como asset. La
 fecha del título se extrae del filename, no de la fecha actual.
 
-** 4. Deploy al sitio (CI/CD)
+** 4. Transcripción del programa (timestamps para los cortes)
+
+Publicar enciende la transcripción: no hay que acordarse de nada más.
+
+- ~scripts/publish-episodio~ encola el audio en
+  ~materiales/programas/.transcripcion/queue/~ (salvo ~--no-transcribe~).
+- El worker (~scripts/transcripcion-queue.mjs run~) drena un trabajo por vez.
+  Lo corre el timer systemd user ~transcripcion-programa.timer~ cada 15 min
+  (~just install-transcripcion-timer~ lo instala), o a mano
+  (~just transcripcion-run~).
+- La transcripción tarda una fracción de la duración del audio en esta máquina
+  (CPU, large-v3-turbo, 16 threads): ~4 min de audio en ~15-20s; un programa de
+  60 min queda en ~20-40 min. Nunca bloquea la publicación.
+
+** Por qué por tramos
+
+whisper.cpp con large-v3-turbo se va en loop de alucinación sobre
+música/ambiente ("¡Suscríbete al canal!", "Vamos con una canción" repetidos) y
+se come minutos de programa (pasó en los episodios 012 y 013).
+~scripts/transcribir-programa.mjs~ corta el audio en tramos de 10 min, los
+transcribe aislados con ~-mc 0~ y suma el offset a los timestamps al unirlos.
+Cada tramo se cachea en ~.transcripcion/<audio>/chunk-NNN.json~: si el trabajo
+se corta (suspend, reboot, Ctrl-C) se retoma donde estaba; ~--force~ rehace
+todo.
+
+Salidas, al lado del audio en ~materiales/programas/~ (gitignored):
+
+| Archivo | Contenido |
+|---------+-----------|
+| ~<audio>-transcript.txt~ | texto con timestamps ~[inicio --> fin]~ |
+| ~<audio>-transcript.json~ | segmentos + confianza + silencios + cortes + bloques |
+| ~<audio>-cortes.org~ | bloques, cortes candidatos y ~trim-audio~ listos para pegar |
+
+** Cortes candidatos
+
+~<audio>-cortes.org~ trae tres cosas:
+
+1. *Bloques detectados*: el programa partido en los cortes, con duración,
+   confianza media de la transcripción (~Conf~) y las primeras palabras de cada
+   bloque (sirve para reconocerlo de un vistazo).
+2. *Puntos de corte candidatos*: silencios medidos con ~ffmpeg silencedetect~
+   (≥4s por defecto; ~--min-silence~) y, si no hay silencio, huecos ≥45s sin
+   segmentos de voz (~--min-gap~). La columna ~Corte~ es el centro de la
+   ventana: el punto recomendado.
+3. *Cortes sugeridos*: un ~just trim-audio~ por bloque, listo para pegar y
+   renombrar.
+
+Ojo: esta versión de whisper.cpp tilea los segmentos (bloques de 30s sin
+huecos), así que los cortes salen de los silencios del audio, no de la
+transcripción. Un programa con música de fondo continua puede no tener ningún
+silencio: ahí el .org lo dice y los cortes se eligen a mano leyendo el
+transcript (~grep -n "canción" <audio>-transcript.txt~).
+
+Comandos:
+
+| Comando | Qué hace |
+|---------+----------|
+| ~just transcribir-programa 013~ | Transcribe ahora, en primer plano |
+| ~just transcripcion-enqueue 013~ | Solo encola |
+| ~just transcripcion-run~ | Drena la cola |
+| ~just transcripcion-status~ | Estado de la cola (pendientes / en curso / fallados / listos) |
+| ~just transcripcion-retry~ | Devuelve los fallados a la cola |
+| ~just install-transcripcion-timer~ | Instala el timer systemd user |
+| ~just uninstall-transcripcion-timer~ | Lo saca |
+
+Un trabajo fallado queda en ~.transcripcion/failed/~ con el log completo en
+~.transcripcion/logs/<audio>.log~. El worker toma un lock
+(~.transcripcion/worker.lock~), así que el timer no arranca una segunda
+transcripción si la anterior sigue corriendo.
+
+** 5. Deploy al sitio (CI/CD)
 
 Al pushear a ~main~:
 
@@ -166,27 +237,31 @@ página que lo linkee — es esperado: el audio se publica cuando la página
 está lista (el flujo normal es crear el ~.md~ primero, ~just publish-episodio~
 después).
 
-** 5. Scripts involucrados
+** 6. Scripts involucrados
 
 | Script | Lenguaje | Rol |
 |--------|----------|-----|
 | ~scripts/download-stream~ | bash | Graba stream vía ffmpeg |
-| ~scripts/publish-episodio~ | bash | Publica en GitHub Releases (requiere ~gh~ CLI) |
+| ~scripts/publish-episodio~ | bash | Publica en GitHub Releases (requiere ~gh~ CLI) y encola la transcripción |
+| ~scripts/transcripcion-queue.mjs~ | Node.js | Cola de transcripciones (enqueue / run / status / retry) |
+| ~scripts/transcribir-programa.mjs~ | Node.js | Transcribe por tramos (whisper.cpp) → transcript + ~cortes.org~ |
+| ~scripts/install-transcripcion-timer~ | bash | Timer systemd user que drena la cola |
 | ~scripts/build-programa.mjs~ | Node.js | Copia/descarga audios a dist/programa/ + redirect de /programa/ |
 | ~scripts/lib/programa-audio.mjs~ | Node.js | Descubrimiento compartido de grabaciones (match por número) |
 
-** 6. Archivos y directorios
+** 7. Archivos y directorios
 
 | Ruta | Contenido | Git |
 |------|-----------|-----|
 | ~materiales/grabaciones/~ | Grabaciones raw (stream completo) | Ignorado |
 | ~materiales/programas/~ | Archivos editados (con -dur) | Ignorado |
+| ~materiales/programas/.transcripcion/~ | Cola, caché de tramos, logs y transcripts | Ignorado |
 | ~materiales/raw/~ | Otros assets de audio | Ignorado |
 | ~dist/programa/~ | Output del build (copia de audios + redirect) | Ignorado |
 | ~.gitignore~ | Ignora ~grabaciones/~, ~programas/~, ~final/~ | Trackeado |
 | ~.config/systemd/user/download-stream.*~ | Timer + service systemd | Fuera del repo |
 
-** 7. CI/CD (GitHub Actions)
+** 8. CI/CD (GitHub Actions)
 
 Workflow: ~.github/workflows/deploy.yml~
 

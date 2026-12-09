@@ -91,7 +91,11 @@ Keep this managed block so 'openspec update' can refresh the instructions.
 │   ├── to-mp3                # bash: audio → MP3 V0
 │   ├── trim-audio            # bash: corta segmento → MP3
 │   ├── separate-vocals       # bash: separa voces/instrumental (Demucs)
-│   └── publish-episodio      # bash: publica grabación como GitHub Release
+│   ├── publish-episodio      # bash: publica grabación como GitHub Release + encola transcripción
+│   ├── transcripcion-queue.mjs # cola de transcripciones del programa (enqueue/run/status/retry)
+│   ├── transcribir-programa.mjs # transcripción por tramos (whisper.cpp) → transcript + cortes.org
+│   ├── install-transcripcion-timer # timer systemd user que drena la cola
+│   └── lib/transcript-timing.mjs # timestamps, loops, silencios, bloques (puro, testeado)
 ├── episodios → sitio/episodios/  (ver arriba)
 ├── materiales/              # material del programa (raw/, programas/, grillas/; parte gitignoreada)
 ├── programa/                # .org: cronograma y cuentos
@@ -123,7 +127,13 @@ Keep this managed block so 'openspec update' can refresh the instructions.
 | `new-texto` | scaffolder interactivo para nuevo texto |
 | `new-texto-ia DIR` | pipeline completo: orden de imágenes → transcripción vía agente CLI (skill `transcribir-texto`) → verificación |
 | `verify-texto TEXT DIR` | verifica un texto transcrito (frontmatter, estructura, OCR cruzado) |
-| `publish-episodio` | publica próxima grabación de materiales/programas/ como GitHub Release |
+| `publish-episodio` | publica próxima grabación de materiales/programas/ como GitHub Release + encola la transcripción |
+| `transcribir-programa NUM` | transcribe el audio del episodio → transcript con timestamps + `<audio>-cortes.org` |
+| `transcripcion-enqueue NUM` | encola la transcripción sin correrla |
+| `transcripcion-run` | drena la cola (lo hace el timer cada 15 min) |
+| `transcripcion-status` | estado de la cola (pendientes / en curso / fallados / listos) |
+| `transcripcion-retry` | devuelve los trabajos fallados a la cola |
+| `install-transcripcion-timer` | instala/activa el timer systemd user (`--uninstall` lo saca) |
 | `download-stream` | graba stream de radio (default 1h; `ARGS="--duration N"`) |
 | `check-stream-timer` | verifica el timer del stream y lo resetea si está trabado (`--vm` = VM Oracle) |
 | `pull-grabacion` | trae la grabación desde la VM Oracle (también corre por timer jueves 20:30) |
@@ -186,6 +196,17 @@ Keep this managed block so 'openspec update' can refresh the instructions.
 - No borrar `package-lock.json` del repo (evita re-descargar todas las deps en cada CI run)
 - `just watch` recompila solo `.cljs` — cambios en `resources/` (HTML, CSS, CNAME) no se reflejan automáticamente. Usar `just build` manual o reiniciar watch
 - Para agregar interactividad: editar `src/core.cljs` → recompila solo
+- **Transcripción del programa (timestamps para cortes)**: `publish-episodio` encola el audio
+  en `materiales/programas/.transcripcion/queue/`; el timer systemd user
+  (`transcripcion-programa.timer`, instalar con `just install-transcripcion-timer`) drena un
+  trabajo por vez, o a mano con `just transcripcion-run`. La transcripción es por tramos de
+  10 min con `-mc 0` porque whisper.cpp large-v3-turbo alucina en loop sobre música y se come
+  minutos de programa (episodios 012/013); cada tramo se cachea y el trabajo es reanudable.
+  Salidas junto al audio: `<audio>-transcript.txt`, `<audio>-transcript.json` y
+  `<audio>-cortes.org` (bloques + cortes candidatos desde `ffmpeg silencedetect` + un
+  `just trim-audio` por bloque). whisper de esta versión tilea segmentos de 30s sin huecos:
+  los cortes salen de los silencios del audio, no de la transcripción. Detalle en
+  `docs/workflow-programa.org` §4.
 - **Página oculta de diagnóstico del stream**: `just build` genera `dist/_stream-check/` a partir
   de `scripts/stream-check.html` + `scripts/build-stream-check.mjs` (la `STREAM_URL` se lee de
   `scripts/download-stream`, única fuente de verdad). Monitoreo en vivo de canales L/R con

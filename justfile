@@ -70,6 +70,34 @@ download-stream ARGS:
 publish-episodio NUM="":
     ./scripts/publish-episodio {{NUM}}
 
+# Transcribir la grabación de un programa: transcript con timestamps + cortes candidatos
+# (NUM = número de episodio, ej: 013). Usa el audio de materiales/programas/.
+transcribir-programa NUM="":
+    node scripts/transcribir-programa.mjs --episode {{NUM}}
+
+# Encolar la transcripción de un episodio (sin transcribir todavía)
+transcripcion-enqueue NUM *ARGS:
+    node scripts/transcripcion-queue.mjs enqueue --episode {{NUM}} {{ARGS}}
+
+# Drenar la cola de transcripciones (lo corre el timer systemd cada 15 min)
+transcripcion-run:
+    node scripts/transcripcion-queue.mjs run
+
+# Ver estado de la cola de transcripciones
+transcripcion-status:
+    node scripts/transcripcion-queue.mjs status
+
+# Devolver a la cola los trabajos fallados
+transcripcion-retry:
+    node scripts/transcripcion-queue.mjs retry --all
+
+# Instalar el timer systemd user que drena la cola (--uninstall para sacarlo)
+install-transcripcion-timer *ARGS:
+    ./scripts/install-transcripcion-timer {{ARGS}}
+
+uninstall-transcripcion-timer:
+    ./scripts/install-transcripcion-timer --uninstall
+
 # Create a new texto from interactive prompts
 new-texto:
     node scripts/new-texto.mjs
@@ -99,7 +127,7 @@ check: check-html check-a11y check-js check-epub check-tests
 
 # Run unit tests for build pipeline logic
 check-tests:
-    node --test scripts/lib/utils.test.mjs scripts/lib/programa-audio.test.mjs scripts/org-to-html.test.mjs src/search.test.mjs src/live-schedule.test.mjs
+    node --test scripts/lib/utils.test.mjs scripts/lib/programa-audio.test.mjs scripts/lib/transcript-timing.test.mjs scripts/org-to-html.test.mjs src/search.test.mjs src/live-schedule.test.mjs
 
 # Create a new episode from interactive prompts
 new-episode:

@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# install-transcripcion-timer
+# Instala el timer systemd user que drena la cola de transcripciones del
+# programa (materiales/programas/.transcripcion/queue/).
+#
+# Uso:
+#   ./scripts/install-transcripcion-timer            # instala y activa
+#   ./scripts/install-transcripcion-timer --status   # estado del timer + cola
+#   ./scripts/install-transcripcion-timer --uninstall
+#
+# El worker no se pisa a sí mismo: scripts/transcripcion-queue.mjs toma un lock
+# (worker.lock), así que si una transcripción sigue corriendo el timer no
+# arranca otra.
+
+SCRIPT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+UNIT_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+SERVICE="transcripcion-programa.service"
+TIMER="transcripcion-programa.timer"
+NODE_BIN="$(command -v node || true)"
+
+usage() {
+  cat >&2 <<EOF
+Uso: $(basename "$0") [--install|--uninstall|--status]
+
+Instala el timer systemd user que drena la cola de transcripciones del
+programa cada 15 minutos (también al arrancar la máquina).
+
+  --install     (default) escribe las units, da de alta y activa el timer
+  --uninstall   desactiva el timer y borra las units
+  --status      muestra el estado del timer y de la cola
+
+El timer necesita linger para correr con la sesión cerrada:
+  sudo loginctl enable-linger \$USER
+EOF
+  exit 0
+}
+
+status() {
+  echo ""
+  echo "  Timer:"
+  systemctl --user is-enabled "$TIMER" 2>/dev/null || echo "    (no instalado)"
+  systemctl --user list-timers "$TIMER" --no-pager 2>/dev/null || true
+  echo ""
+  echo "  Cola:"
+  node "$SCRIPT_DIR/scripts/transcripcion-queue.mjs" status
+  echo "  Linger: $(loginctl show-user "$USER" --property=Linger --value 2>/dev/null || echo '?')"
+  echo ""
+}
+
+uninstall() {
+  systemctl --user disable --now "$TIMER" 2>/dev/null || true
+  rm -f "$UNIT_DIR/$SERVICE" "$UNIT_DIR/$TIMER"
+  systemctl --user daemon-reload
+  echo "  ✓ Timer desinstalado ($UNIT_DIR/$TIMER)"
+}
+
+install() {
+  [ -n "$NODE_BIN" ] || { echo "  ✗ No encuentro node en el PATH" >&2; exit 1; }
+
+  mkdir -p "$UNIT_DIR"
+
+  cat > "$UNIT_DIR/$SERVICE" <<EOF
+[Unit]
+Description=Transcribe el programa encolado (whisper.cpp) → timestamps para cortes
+Documentation=file://$SCRIPT_DIR/docs/workflow-programa.org
+
+[Service]
+Type=oneshot
+WorkingDirectory=$SCRIPT_DIR
+ExecStart=$NODE_BIN $SCRIPT_DIR/scripts/transcripcion-queue.mjs run
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=infinity
+EOF
+
+  cat > "$UNIT_DIR/$TIMER" <<EOF
+[Unit]
+Description=Drena la cola de transcripciones del programa
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=15min
+Persistent=true
+Unit=$SERVICE
+
+[Install]
+WantedBy=timers.target
+EOF
+
+  systemctl --user daemon-reload
+  systemctl --user enable --now "$TIMER"
+
+  echo "  ✓ Timer instalado y activo"
+  echo "    units: $UNIT_DIR/$SERVICE  ·  $UNIT_DIR/$TIMER"
+  systemctl --user list-timers "$TIMER" --no-pager || true
+  echo ""
+  echo "  Si la máquina puede estar sin sesión abierta, habilitá linger:"
+  echo "    sudo loginctl enable-linger \$USER"
+  echo ""
+}
+
+case "${1:---install}" in
+  --help|-h)   usage ;;
+  --status|-s) status ;;
+  --uninstall|-u) uninstall ;;
+  --install)   install ;;
+  *)           echo "  ✗ Opción desconocida: $1" >&2; usage ;;
+esac
