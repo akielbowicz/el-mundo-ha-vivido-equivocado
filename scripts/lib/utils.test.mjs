@@ -12,6 +12,7 @@ import {
   escapeHtml,
   renderTemplate,
   formatTag,
+  isPublishableOrgPage,
 } from "./utils.mjs";
 
 describe("slugify", () => {
@@ -169,5 +170,28 @@ describe("formatTag", () => {
 
   it("handles single word", () => {
     assert.equal(formatTag("fantasia"), "Fantasia");
+  });
+});
+
+describe("isPublishableOrgPage", () => {
+  it("publica páginas .org comunes", () => {
+    assert.equal(isPublishableOrgPage("materiales/index.org"), true);
+    assert.equal(isPublishableOrgPage("materiales/grillas/001.org"), true);
+    assert.equal(isPublishableOrgPage("programa/cronograma.org"), true);
+    assert.equal(isPublishableOrgPage("paginas/sobre.org"), true);
+  });
+
+  it("descarta notas internas de cortes (materiales/programas/*-cortes.org)", () => {
+    assert.equal(isPublishableOrgPage("materiales/programas/012-20261119-dur3684-cortes.org"), false);
+    assert.equal(isPublishableOrgPage("materiales/programas/algo-CORTES.org"), false);
+  });
+
+  it("descarta directorios ocultos (caché de transcripción)", () => {
+    assert.equal(isPublishableOrgPage("materiales/programas/.transcripcion/012-20261119/x.org"), false);
+    assert.equal(isPublishableOrgPage(".whisper/notas.org"), false);
+  });
+
+  it("normaliza separadores (rutas con backslash)", () => {
+    assert.equal(isPublishableOrgPage("materiales\\programas\\012-cortes.org"), false);
   });
 });

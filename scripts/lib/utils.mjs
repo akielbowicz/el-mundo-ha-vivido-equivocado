@@ -89,3 +89,23 @@ export function formatTag(tag) {
     .replace(/\b\w/g, c => c.toUpperCase())
     .replace(/^(.)/, (_, c) => c.toUpperCase());
 }
+
+/**
+ * ¿Este .org se publica como página del sitio?
+ *
+ * build-org-pages.mjs levanta todo materiales/ recursivamente, y ahí también
+ * viven artefactos de trabajo que no son contenido editorial:
+ *
+ *   - materiales/programas/<audio>-cortes.org: notas de cortes del programa
+ *     (timestamps + trim-audio), generadas por transcribir-programa.mjs
+ *   - cualquier directorio oculto (ej: .transcripcion/, la caché de tramos)
+ *
+ * Publicarlas ensucia el sitio y el sitemap (28 → 39 URLs el 2026-12-09).
+ */
+export function isPublishableOrgPage(path) {
+  const segments = String(path).split(/[/\\]+/).filter(Boolean);
+  if (segments.some((seg) => seg.startsWith("."))) return false;
+  const name = segments[segments.length - 1] ?? "";
+  if (/-cortes\.org$/i.test(name)) return false;
+  return true;
+}

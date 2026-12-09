@@ -140,6 +140,9 @@ to-mp3 ARGS:
 # Remove stale org-generated pages before rebuild
 clean-org-pages:
     rm -rf dist/paginas/ dist/programa/ dist/sobre/ dist/contacto/ dist/_show/
+    # Los .org de trabajo (cortes del programa) no se publican: sacar los que
+    # hayan quedado generados en dist/materiales/programas/
+    rm -rf dist/materiales/programas/
 
 # Build grilla pages (HTML + PDF) from materiales/grillas/
 build-show:

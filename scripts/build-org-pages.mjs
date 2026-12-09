@@ -11,7 +11,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { readdir } from "node:fs/promises";
 import { join, dirname, basename } from "node:path";
 import { orgToHtml } from "./org-to-html.mjs";
-import { renderTemplate } from "./lib/utils.mjs";
+import { renderTemplate, isPublishableOrgPage } from "./lib/utils.mjs";
 
 const SRC_DIRS = ["materiales", "programa", "paginas"];
 const DIST_DIR = "dist";
@@ -50,7 +50,8 @@ async function findOrgFiles(dir) {
     if (item.isDirectory()) {
       entries.push(...await findOrgFiles(fullPath));
     } else if (item.isFile() && item.name.endsWith(".org")) {
-      entries.push(fullPath);
+      // Las notas internas (cortes del programa, caché oculta) no son páginas
+      if (isPublishableOrgPage(fullPath)) entries.push(fullPath);
     }
   }
   return entries;
