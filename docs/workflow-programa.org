@@ -185,11 +185,20 @@ Salidas, al lado del audio en ~materiales/programas/~ (gitignored):
 3. *Cortes sugeridos*: un ~just trim-audio~ por bloque, listo para pegar y
    renombrar.
 
-Ojo: esta versión de whisper.cpp tilea los segmentos (bloques de 30s sin
-huecos), así que los cortes salen de los silencios del audio, no de la
-transcripción. Un programa con música de fondo continua puede no tener ningún
-silencio: ahí el .org lo dice y los cortes se eligen a mano leyendo el
-transcript (~grep -n "canción" <audio>-transcript.txt~).
+Ojo con dos cosas medidas sobre los 12 programas (2026-12-09):
+
+1. Esta versión de whisper.cpp tilea los segmentos de 30s sin huecos, así que
+   los cortes no pueden salir de "huecos en la transcripción": salen de los
+   silencios del audio y, si no hay, de los pocos tramos sin segmentos.
+2. El programa casi no tiene silencio digital: a -35dB no aparece ninguno en
+   62 min, y a -20dB apenas 1 (mayoría música/ambiente continuo, mean_volume
+   ~-16dB). Por eso los cortes candidatos son pocos (0–4 por programa) y el
+   trabajo fino se hace leyendo el transcript.
+
+Ajustes útiles: ~--min-silence~ (default 4s) y ~--min-gap~ (default 45s) si un
+programa puntual da demasiados o ningún candidato. Para elegir a mano:
+: grep -n "canción\|escuchábamos\|vamos con\|para cerrar" <audio>-transcript.txt
+El .org dice explícitamente cuando no encontró ningún corte.
 
 Comandos:
 
