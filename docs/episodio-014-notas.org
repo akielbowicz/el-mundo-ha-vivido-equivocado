@@ -1,0 +1,40 @@
+#+TITLE: Notas episodio 14 — 2026-12-03
+
+Audio: materiales/programas/014-20261203.wav → -dur3595.mp3 (59:55)
+Release: https://github.com/akielbowicz/el-mundo-ha-vivido-equivocado/releases/tag/episodio-014
+Transcript: materiales/programas/014-20261203-dur3595-transcript.txt (whisper
+large-v3-turbo por tramos de 10 min con -mc 0: esta vez salió limpio, sin loop
+de alucinación, 120 segmentos y 0 loops descartados).
+Nombres mal transcritos en el transcript: "Juan Form" → Juan Forn,
+"Ana Tijux" → Ana Tijoux, "Mika" → Mica, "Arungurin/Agranguren" → Aranguren,
+"fonaudiólogo" → fonoaudiólogo.
+
+* Estructura del programa (timestamps del transcript)
+
+| Desde   | Bloque |
+|---------+---------------------------------------------------------------------|
+| 00:00   | Intro de fin de año (las cosas se tranquilizan, las fiestas, qué leer, la biblioteca como espacio para encontrarse y discutir). En los primeros segundos suena "El mundo ha vivido" y se anuncia un poema de Nicanor Parra (ver "a confirmar") |
+| 01:30   | Canción 1: Santiago Motorizado — "Pienso en vos" |
+| 05:30   | Presentación de Juan Forn: escritor y editor, dirigió suplementos de Página/12 (Radar), figura de la literatura argentina de los 90 y 2000, querido y también peleado por sus opiniones fuertes sobre qué escribir y editar; el patatús de tanto trabajo, la vida tranquila, muere en 2021 en Mar de las Pampas |
+| 07:30   | Lectura "Memorándum Almazán", primera parte: la embajada argentina en Santiago de Chile, el narrador y Aranguren (ministro consejero), el chico mudo excombatiente de Malvinas que se planta frente a la reja con un anotador y papelitos; el puñal del ejército que deja como garantía del préstamo para comprar un traje |
+| 22:30   | Fin primera parte + canción: Ana Tijoux — "Sacar la voz" |
+| 28:00   | Lectura segunda parte: el traje en Brooks, el chico convertido en VIP de la embajada, el puñal trasladado a la vitrina del pabellón sanmartiniano, el romance con Rita, el fax a Buenos Aires que confirma identidad y medalla (soldado mendocino, batallón 11), la alianza secreta de Aranguren con el narrador para que el chico no entre en la planta |
+| 47:30   | Fin segunda parte + canción: Fernando Cabrera — "La casa de al lado" |
+| 52:30   | Cierre parcial: el cuento es extenso y la tercera parte (con el final que "da vuelta toda la historia") queda para el programa siguiente |
+| 53:00   | Mica: Nicanor Parra, la antipoesía, y lectura del poema "El hombre imaginario" |
+| 55:00   | Comentario: la repetición de "imaginario" (y la cita a Fabián Casas: "te dicen que en un poema no podés repetir una palabra") |
+| 55:30   | Cierre: gracias a la radio, todos los programas quedan en equivocados.ar, anticipo de la última parte |
+| 56:30   | Canción final: "La maldita primavera" (artista no identificado en el transcript) |
+
+* A confirmar
+
+1. Título del cuento: el transcript dice "Memorandum Almazán"; la página del
+   episodio usa "Memorándum Almazán" con tilde. Confirmar el título tal como
+   figura en el libro de Forn.
+2. Qué suena al principio: en 00:00–00:30 se oye "El mundo ha vivido" y
+   "Un poema de Nicanor Parra". Puede ser un fragmento leído a modo de
+   apertura; no queda claro si es un poema de Parra o el nombre del programa.
+3. Artista de "La maldita primavera" (versión del cierre): no aparece en el
+   transcript.
+4. Libro de donde sale "Memorándum Almazán" (¿~Nadar de noche~?) — confirmar
+   antes de citarlo en redes.
