@@ -20,6 +20,23 @@ SERVICE="transcripcion-programa.service"
 TIMER="transcripcion-programa.timer"
 NODE_BIN="$(command -v node || true)"
 
+# Las units user de systemd arrancan con un PATH mínimo (/usr/bin:/bin...), así
+# que whisper-cli/ffmpeg (Homebrew, ~/.local/bin) no se encuentran aunque estén
+# instalados: el worker fallaba con "No encuentro whisper-cli" desde el timer.
+# La unit lleva un PATH armado con los directorios reales de esos binarios.
+SERVICE_PATH=""
+for bin in node whisper-cli ffmpeg ffprobe; do
+  bin_path="$(command -v "$bin" 2>/dev/null || true)"
+  if [ -n "$bin_path" ]; then
+    bin_dir="$(dirname "$bin_path")"
+    case ":$SERVICE_PATH:" in
+      *":$bin_dir:"*) ;;
+      *) SERVICE_PATH="${SERVICE_PATH:+$SERVICE_PATH:}$bin_dir" ;;
+    esac
+  fi
+done
+SERVICE_PATH="${SERVICE_PATH:+$SERVICE_PATH:}/usr/local/bin:/usr/bin:/bin"
+
 usage() {
   cat >&2 <<EOF
 Uso: $(basename "$0") [--install|--uninstall|--status]
@@ -69,6 +86,7 @@ Documentation=file://$SCRIPT_DIR/docs/workflow-programa.org
 [Service]
 Type=oneshot
 WorkingDirectory=$SCRIPT_DIR
+Environment=PATH=$SERVICE_PATH
 ExecStart=$NODE_BIN $SCRIPT_DIR/scripts/transcripcion-queue.mjs run
 Nice=10
 IOSchedulingClass=idle
@@ -94,6 +112,10 @@ EOF
 
   echo "  ✓ Timer instalado y activo"
   echo "    units: $UNIT_DIR/$SERVICE  ·  $UNIT_DIR/$TIMER"
+  echo "    PATH de la unit: $SERVICE_PATH"
+  for bin in whisper-cli ffmpeg ffprobe; do
+    command -v "$bin" >/dev/null 2>&1 || echo "  ⚠ No encuentro $bin en el PATH — el timer va a fallar hasta instalarlo" >&2
+  done
   systemctl --user list-timers "$TIMER" --no-pager || true
   echo ""
   echo "  Si la máquina puede estar sin sesión abierta, habilitá linger:"
