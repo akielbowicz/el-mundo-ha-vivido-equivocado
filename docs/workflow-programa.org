@@ -247,6 +247,34 @@ página que lo linkee — es esperado: el audio se publica cuando la página
 está lista (el flujo normal es crear el ~.md~ primero, ~just publish-episodio~
 después).
 
+*** Invariante: dist/ chico, audio en los releases (bd dl7)
+
+El artifact de GH Pages NO debe bundlear binaries pesados. Cuando los ~mp3~
+del programa se copiaban/descargaban a ~dist/programa/~, el artifact llegó a
+~958MB~ y el deploy fallaba intermitente (timeout sincronizando; bd dl7).
+Desde el fix 5dcbfd2 (2026-12-11) las páginas apuntan directo a la URL de
+descarga del release y el artifact queda en ~2MB.
+
+- Guardia en CI: el step ~Guard: dist size~ corre ~scripts/check-dist-size.mjs~
+  (>25MB por archivo o >300MB total → build falla con contexto).
+- Verificación manual del artifact: ~gh api repos/akielbowicz/el-mundo-ha-vivido-equivocado/actions/runs/<run-id>/artifacts --jq '.artifacts[] | "\(.name) \(.size_in_bytes/1048576)MB"'~
+- En dev (~just build~ local) el check va a fallar a propósito si lo corrés:
+  ~dist/~ local incluye las copias dev-only (~materiales/raw~, ~programa/*.mp3~)
+  que nunca llegan al artifact de CI.
+- Caveat conocido: el asset del release responde ~Content-Disposition:
+  attachment~ — Chrome/Firefox lo reproducen inline OK; iOS Safari puede no.
+  Si se confirma, mitigaciones: bundlear solo los últimos N episodios, o
+  endpoint propio en la VM Oracle.
+
+*** Troubleshooting deploy
+
+| Síntoma | Causa | Fix |
+|---------+-------+-----|
+| ~400 due to in progress deployment. Please cancel <sha> first~ | Deployment de Pages trabado de un run anterior (solape dispatch + push; la concurrency ~pages~ cancela el run pero no siempre libera el lock del backend) | Marcar el deployment viejo inactivo: ~gh api repos/akielbowicz/el-mundo-ha-vivido-equivocado/deployments/<id>/statuses -X POST -f state=inactive~ y re-run (~gh run rerun <run-id> --failed~). El <id> se lista con ~gh api repos/akielbowicz/el-mundo-ha-vivido-equivocado/deployments --jq '.[0:5][] | "\(.id) \(.sha[0:7])"'~ |
+| ~Timeout reached, aborting!~ (~10 min~ en el job deploy) | Artifact demasiado grande para ~syncing_files~ | Chequear artifact size (comando arriba); si es grande, buscar qué se bundlearon en ~dist/~ — el guard ~check-dist-size~ tiene que haber fallado antes o fue bypassed |
+
+Historia completa de la diagnosis del 2026-12-11: ~bd show el-mundo-ha-vivido-equivocado-dl7~ (cerrado).
+
 ** 6. Scripts involucrados
 
 | Script | Lenguaje | Rol |

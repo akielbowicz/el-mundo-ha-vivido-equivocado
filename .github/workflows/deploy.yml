@@ -61,6 +61,9 @@ jobs:
           test -d dist/episodios || { echo "Missing episodios/"; exit 1; }
           test -d dist/textos || { echo "Missing textos/"; exit 1; }
 
+      - name: Guard: dist size (anti-dl7)
+        run: node scripts/check-dist-size.mjs dist
+
       - name: Validate EPUB files
         run: just check-epub
 

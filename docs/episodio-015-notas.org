@@ -38,16 +38,22 @@ palabra "Eso" cortada.
 
 * A confirmar
 
-1. Artista chilena de "Laurel" (26:00-31:00): el transcript dice "chini.png";
-   verificar el nombre real del proyecto/artista antes de citarlo en redes.
-2. Artista de la canción final "El rock and roll pasó de moda"
-   (1:00:00-1:04:00): no aparece en el transcript.
-3. Títulos de los poemas de Elvira Hernández: el transcript entrega "Maceta,
+1. Títulos de los poemas de Elvira Hernández: el transcript entrega "Maceta,
    Chile" y luego "Giran los días". Confirmar si el primero se llama "Maceta"
    y de qué libro salen los dos.
-4. De dónde sale "La balada del pulpo trilingüe": el transcript menciona
+2. De dónde sale "La balada del pulpo trilingüe": el transcript menciona
    "Poeta chileno" al pasar, pero el texto parece una crónica/ensayo. Confirmar
    el libro (~No leer~, ~Poeta chileno~, otro) antes de citarlo.
-5. Duración: el audio publicado son 64:00 completos, con la canción final
+3. Duración: el audio publicado son 64:00 completos, con la canción final
    incluida. Confirmar si el cierre quedó así o si se recorta al final del
    programa (ver issue sobre recorte de audios).
+
+* Confirmado (2026-12-11, filenames de materiales/raw/canciones/015-*)
+
+1. Artista de "Laurel" (26:00-31:00): ~chini.png~ — la estilización con ~.png~
+   es literal (transcript decía "chini.png" y era correcto).
+2. Canción final "El rock and roll pasó de moda": ~Bestia Bebé~.
+3. Playlist completa confirmada: Bándalos Chinos junto a Dan Jodorowsky
+   ("Departamento"), chini.png ("Laurel"), Palo Pandolfo ("Ella vendrá"),
+   Dënver ("Revista de gimnasia"), Bestia Bebé y Sueter ft. Julián Kartun
+   ("Extraño ser").

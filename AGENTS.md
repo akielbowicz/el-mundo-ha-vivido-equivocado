@@ -60,7 +60,8 @@ Keep this managed block so 'openspec update' can refresh the instructions.
 │   ├── build-textos.mjs      # sitio/textos/*.md → HTML + search-index
 │   ├── build-epub.mjs        # sitio/textos/*.md → EPUB (pandoc)
 │   ├── build-org-pages.mjs   # .org pages → HTML
-│   ├── build-programa.mjs    # programa/*.org → páginas de programa
+│   ├── build-programa.mjs    # audios locales (dev) → dist/programa/ + redirect de /programa/; en CI no bundlear (URLs de release)
+│   ├── check-dist-size.mjs   # guardia anti-dl7: falla si dist/ excede umbrales (CI)
 │   ├── build-show.mjs        # materiales/grillas/*.org → dist/_show/ (HTML + PDF, pandoc + weasyprint)
 │   ├── build-sitemap.mjs     # sitemap.xml
 │   ├── org-to-html.mjs       # conversor org → HTML (+ org-to-html.test.mjs)
@@ -207,6 +208,12 @@ Keep this managed block so 'openspec update' can refresh the instructions.
   `just trim-audio` por bloque). whisper de esta versión tilea segmentos de 30s sin huecos:
   los cortes salen de los silencios del audio, no de la transcripción. Detalle en
   `docs/workflow-programa.org` §4.
+- **Audio del programa servido desde los releases (bd dl7)**: las páginas de episodios
+  apuntan directo al `browser_download_url` del release — `dist/` NO bundlear mp3 (el
+  artifact de 958MB tiraba el deploy de Pages con timeouts; fix 2026-12-11). En CI corre
+  `scripts/check-dist-size.mjs` como guardia (>25MB/archivo, >300MB/total → build falla).
+  Invariante, unlock de deployments trabados y verificación del artifact:
+  `docs/workflow-programa.org` §5 "Invariante + Troubleshooting deploy".
 - **Página oculta de diagnóstico del stream**: `just build` genera `dist/_stream-check/` a partir
   de `scripts/stream-check.html` + `scripts/build-stream-check.mjs` (la `STREAM_URL` se lee de
   `scripts/download-stream`, única fuente de verdad). Monitoreo en vivo de canales L/R con
