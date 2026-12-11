@@ -1,0 +1,53 @@
+#+TITLE: Notas episodio 15 — 2026-12-10
+
+Audio: materiales/programas/015-20261210.wav → -dur3840.mp3 (64:00)
+Release: https://github.com/akielbowicz/el-mundo-ha-vivido-equivocado/releases/tag/episodio-015
+Transcript: materiales/programas/015-20261210-dur3840-transcript.txt (whisper
+large-v3-turbo por tramos de 10 min con -mc 0: 125 segmentos, 2 bloques, 3
+loops descartados — todos sobre música, entre 29:30 y 42:00).
+Nombres mal transcritos en el transcript: "Juan Fon/Form" → Juan Forn,
+"Mika" → Mica, "chini.png" → el artista chileno que suena en 26:30 (a
+confirmar), "Denver" → Dënver, "Elvira Fernández" → Elvira Hernández (Sasha lo
+corrige al aire en 59:30), "la balada del pulpo trilingüe" cierra con la
+palabra "Eso" cortada.
+
+* Estructura del programa (timestamps del transcript)
+
+| Desde   | Bloque |
+|---------+---------------------------------------------------------------------|
+| 00:00   | Apertura: la radio ya está decorada con aires de fin de año. Se anuncia la tercera parte de "Memorándum Almazán" (con recapitulación para quien no escuchó la semana pasada), el poema de Elvira Hernández que trae Mica y, si hay tiempo, un texto de Alejandro Zambra "del otro lado de la cordillera" |
+| 02:00   | Canción 1: Bándalos Chinos junto a Dan Jodorowsky — "Departamento" |
+| 05:30   | Recapitulación del cuento: el narrador (representante de la embajada argentina en Chile), el chico mudo que aparece en la puerta pidiendo hablar con el embajador, Aranguren (ministro consejero) y el puñal de Malvinas que el chico deja como garantía para conseguir ropa, los papelitos, Rita y Teresa, la sospecha compartida para que el embajador no le dé trabajo |
+| 09:30   | Lectura de la tercera parte: los papelitos clasificados por día, el chico que habló dormido dos veces (Rita lo oyó murmurar), las dos batallas secretas de Aranguren (contra el embajador, y contra el nuevo Aranguren), los memorándums confusos, la metamorfosis del ministro consejero |
+| 13:00   | El cumpleaños de Rita: los camarones saltados, el pisco sour, el aceite que Teresa vuelca sin querer y el grito del chico con "un inconfundible acento chileno" |
+| 15:30   | El después del incidente: las teorías (espía de Pinochet, loco, estafador), el memorándum que ordena eliminar el nombre Almazán de la nómina y prohibirle la entrada |
+| 17:00   | La reunión con el embajador: la versión oficial para Cancillería (el chico volvió a la Argentina tras pagar su deuda y retirar el arma en una ceremonia íntima), el puñal sobre el escritorio, la renuncia impostergable de Aranguren por "razones de salud", qué pasa con Rita (las vacaciones, la indemnización, La Serena) |
+| 20:30   | El narrador se queda con el puesto de ministro consejero; Teresa, Leonor y la eficiencia como forma de bajo perfil |
+| 21:30   | El hospital, la verdad del chico: el verdadero Almazán (ex combatiente, mudo después de la guerra, loco, se fue a la cordillera), los documentos y el puñal regalados en Mendoza, la farsa inventada para conseguir trabajo, el acento chileno que no pudo disimular en los papelitos |
+| 24:00   | Aranguren no se siente traicionado; "todavía lo tengo [el puñal], no sé qué me esperaba en Jakarta" y la insinuación final: "todos tienen alguna manera de liberar las tensiones y olvidar... sabrás de qué hablo" |
+| 25:00   | La despedida en Lima: los taxiboys, el abismo entre las dos vidas, el cierre ("si Aranguren habrá encontrado finalmente lo que buscaba, y si necesitó el puñal para conseguirlo") |
+| 26:00   | Fin del cuento + canción 2: artista chileno (transcript "chini.png") — "Laurel" |
+| 31:00   | Identificación de la radio (87.9 FM, Radio Pública de Suipacha) |
+| 31:30   | Charla con Mica sobre el cuento: los finales que se cuentan y la historia que igual se sostiene ("me sigue impactando igual, por más de que sepa qué es lo que pasa"), sacarle la máscara a Aranguren como motor del relato, el narrador en las sombras que mueve los hilos, los objetos que avisan (el puñal, los papelitos) y Malvinas como punto ciego |
+| 39:00   | Canción 3: Palo Pandolfo — "Ella vendrá" |
+| 42:00   | Sección de poesía con Mica: Elvira Hernández, poeta chilena del sur, "setenta y pico" de años, el compromiso político y con lo que pasa a diario; lecturas de "Maceta" y "Giran los días" (la tómbola de los días, "rojos, negros, días, días, días, amarillos") |
+| 45:00   | Canción 4: Dënver — "Revista de gimnasia" |
+| 49:00   | Lectura: "La balada del pulpo trilingüe" de Alejandro Zambra (a partir de "Poeta chileno" y la abundancia de poetas chilenos): el pulpo de peluche de 194 gramos, la gorra de marinero ladeada, los cuatro Bach al apretarle la cabeza, los ocho tentáculos y los ocho colores, Margarita / Margaret / Marguerite y la irritante Bárbara, el naranja que nadie pronunció bien, el cierre ("soy ese tentáculo") |
+| 59:00   | Cierre: agradecimientos a Matías en la consola y a Mica (con el lapsus "Elvira Fernández" corregido al aire), el próximo jueves a las 19 por la Radio Pública de Suipacha |
+| 1:00:00 | Canción final: "El rock and roll pasó de moda" (artista no identificado en el transcript) |
+
+* A confirmar
+
+1. Artista chilena de "Laurel" (26:00-31:00): el transcript dice "chini.png";
+   verificar el nombre real del proyecto/artista antes de citarlo en redes.
+2. Artista de la canción final "El rock and roll pasó de moda"
+   (1:00:00-1:04:00): no aparece en el transcript.
+3. Títulos de los poemas de Elvira Hernández: el transcript entrega "Maceta,
+   Chile" y luego "Giran los días". Confirmar si el primero se llama "Maceta"
+   y de qué libro salen los dos.
+4. De dónde sale "La balada del pulpo trilingüe": el transcript menciona
+   "Poeta chileno" al pasar, pero el texto parece una crónica/ensayo. Confirmar
+   el libro (~No leer~, ~Poeta chileno~, otro) antes de citarlo.
+5. Duración: el audio publicado son 64:00 completos, con la canción final
+   incluida. Confirmar si el cierre quedó así o si se recorta al final del
+   programa (ver issue sobre recorte de audios).

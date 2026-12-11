@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Portada 015.svg — El mundo ha vivido equivocado
+  Episodio: Episodio 15 (Juan Forn · Elvira Hernández · Alejandro Zambra)
+
+  Composición: el pulpo de peluche de "La balada del pulpo trilingüe" (Zambra),
+  gorra de marinero ladeada y los ocho tentáculos, cada uno con su color: los
+  ocho colores que recita en cuatro idiomas. Las notas de Bach que suelta al
+  apretarle la cabeza, arriba a la derecha.
+
+  Estructura (capas Inkscape, de abajo hacia arriba):
+    fondo       → gradiente base
+    marco       → borde interior fino
+    decoracion  → ZONA LIBRE: ilustración de la tapa
+    titulo      → título + autor (no mover de y=150/180 sin ajustar decoracion)
+    badge       → número de episodio
+
+  Paleta usada: verde-yerba
+    fondo  #1a2f1f → #25402a
+    acento #a3c585 → #bcd9a0
+  Contraste texto/fondo: >8:1 (WCAG AA ≥ 4.5:1)
+-->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" viewBox="0 0 400 400" width="400" height="400">
+  <title>Episodio 15</title>
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a2f1f"/>
+      <stop offset="100%" style="stop-color:#25402a"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#a3c585"/>
+      <stop offset="100%" style="stop-color:#bcd9a0"/>
+    </linearGradient>
+  </defs>
+
+  <g inkscape:groupmode="layer" id="fondo" inkscape:label="fondo">
+    <rect width="400" height="400" rx="8" fill="url(#bg)"/>
+  </g>
+
+  <g inkscape:groupmode="layer" id="marco" inkscape:label="marco">
+    <rect x="20" y="20" width="360" height="360" rx="6" fill="none" stroke="url(#accent)" stroke-width="1.5" opacity="0.4"/>
+    <rect x="60" y="100" width="280" height="2" fill="url(#accent)" opacity="0.6"/>
+    <rect x="60" y="298" width="280" height="2" fill="url(#accent)" opacity="0.6"/>
+  </g>
+
+  <!-- ZONA LIBRE para ilustración: el pulpo trilingüe, ocho tentáculos de colores -->
+  <g inkscape:groupmode="layer" id="decoracion" inkscape:label="decoracion">
+    <!-- notas de Bach: al apretarle la cabeza, suena la melodía -->
+    <g stroke="url(#accent)" stroke-linecap="round" opacity="0.45">
+      <circle cx="252" cy="196" r="3" fill="url(#accent)" stroke="none"/>
+      <path d="M 255 196 V 182" stroke-width="1.3"/>
+      <circle cx="268" cy="192" r="3" fill="url(#accent)" stroke="none"/>
+      <path d="M 271 192 V 178" stroke-width="1.3"/>
+      <path d="M 255 182 L 271 178" stroke-width="1.3"/>
+    </g>
+
+    <!-- tentáculos: uno por color (azul, verde, celeste, amarillo, marrón, blanco, rojo, anaranjado) -->
+    <g fill="none" stroke="url(#accent)" stroke-width="1.5" stroke-linecap="round">
+      <path d="M 184 226 Q 148 238 92 250" opacity="0.5"/>
+      <path d="M 188 230 Q 158 248 116 254" opacity="0.5"/>
+      <path d="M 192 232 Q 170 250 142 257" opacity="0.5"/>
+      <path d="M 196 233 Q 186 246 176 252" opacity="0.5"/>
+      <path d="M 204 233 Q 214 246 224 252" opacity="0.5"/>
+      <path d="M 208 232 Q 230 250 258 258" opacity="0.5"/>
+      <path d="M 212 230 Q 242 248 284 254" opacity="0.5"/>
+      <path d="M 216 226 Q 252 238 308 250" opacity="0.5"/>
+    </g>
+    <g>
+      <circle cx="92" cy="250" r="2.8" fill="#6fa8d8"/>
+      <circle cx="116" cy="254" r="2.8" fill="#8fbf6a"/>
+      <circle cx="142" cy="257" r="2.8" fill="#9fd8e0"/>
+      <circle cx="176" cy="252" r="2.8" fill="#e0c860"/>
+      <circle cx="224" cy="252" r="2.8" fill="#a07850"/>
+      <circle cx="258" cy="258" r="2.8" fill="#e8e4d8"/>
+      <circle cx="284" cy="254" r="2.8" fill="#d06858"/>
+      <circle cx="308" cy="250" r="2.8" fill="#e09050"/>
+    </g>
+
+    <!-- cabeza: pulpo de peluche, 194 gramos, sonrisa genuina -->
+    <g>
+      <ellipse cx="200" cy="210" rx="27" ry="23" fill="url(#accent)" opacity="0.12"/>
+      <ellipse cx="200" cy="210" rx="27" ry="23" fill="none" stroke="url(#accent)" stroke-width="1.8" opacity="0.85"/>
+      <!-- mejillas ruborosas -->
+      <circle cx="184" cy="216" r="2.4" fill="#e0908a" opacity="0.5"/>
+      <circle cx="216" cy="216" r="2.4" fill="#e0908a" opacity="0.5"/>
+      <!-- ojos -->
+      <circle cx="191" cy="207" r="2.3" fill="url(#accent)" opacity="0.9"/>
+      <circle cx="209" cy="207" r="2.3" fill="url(#accent)" opacity="0.9"/>
+      <!-- sonrisa -->
+      <path d="M 195 216 q 5 3.5 10 0" fill="none" stroke="url(#accent)" stroke-width="1.3" stroke-linecap="round" opacity="0.7"/>
+      <!-- gorra de marinero, ladeada hacia la izquierda -->
+      <g>
+        <path d="M 174 191 Q 199 170 227 189" fill="url(#accent)" opacity="0.22"/>
+        <path d="M 174 191 Q 199 170 227 189" fill="none" stroke="url(#accent)" stroke-width="1.6" opacity="0.85"/>
+        <path d="M 167 191 Q 199 184 231 190" fill="none" stroke="url(#accent)" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+        <circle cx="196" cy="177" r="2.6" fill="url(#accent)" opacity="0.75"/>
+      </g>
+    </g>
+  </g>
+
+  <g inkscape:groupmode="layer" id="titulo" inkscape:label="titulo">
+    <text x="200" y="150" text-anchor="middle" fill="url(#accent)" font-family="Georgia, serif" font-size="22" font-weight="bold">Episodio 15</text>
+    <text x="200" y="180" text-anchor="middle" fill="#bcd9a0" font-family="Georgia, serif" font-size="10" opacity="0.7">Juan Forn · Elvira Hernández · Alejandro Zambra</text>
+  </g>
+
+  <g inkscape:groupmode="layer" id="badge" inkscape:label="badge">
+    <rect x="140" y="268" width="120" height="24" rx="12" fill="url(#accent)" opacity="0.2"/>
+    <text x="200" y="285" text-anchor="middle" fill="url(#accent)" font-family="sans-serif" font-size="11" font-weight="600">EPISODIO 15</text>
+  </g>
+</svg>
