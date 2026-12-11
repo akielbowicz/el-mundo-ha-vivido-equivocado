@@ -8,6 +8,7 @@ import {
   episodeNumberFromFile,
   parseAudioFilename,
   dedupeEpisodes,
+  entryFromRelease,
   findProgramaAudio,
 } from "./programa-audio.mjs";
 
@@ -103,6 +104,49 @@ test("dedupeEpisodes: ordena por número", () => {
     { num: 2, durSecs: null, file: "b.mp3" },
   ]);
   assert.deepEqual(out.map((e) => e.num), [1, 2, 3]);
+});
+
+/* ── entryFromRelease (release = fuente de la URL, no se bundlea) ── */
+
+const RELEASE_015 = {
+  tag_name: "episodio-015",
+  assets: [
+    {
+      name: "015-20261210-dur3840.mp3",
+      size: 62_000_000,
+      browser_download_url:
+        "https://github.com/akielbowicz/el-mundo-ha-vivido-equivocado/releases/download/episodio-015/015-20261210-dur3840.mp3",
+    },
+  ],
+};
+
+test("entryFromRelease: url = browser_download_url (el player apunta al release)", () => {
+  const entry = entryFromRelease(RELEASE_015);
+  assert.equal(entry.num, 15);
+  assert.equal(entry.file, "015-20261210-dur3840.mp3");
+  assert.equal(entry.source, "release");
+  assert.equal(entry.durSecs, 3840);
+  assert.ok(entry.url.startsWith("https://github.com/"));
+  assert.equal(entry.url, entry.downloadUrl); // misma URL para player y descarga
+  assert.ok(!entry.url.startsWith("/programa/")); // NO depende de dist/programa
+});
+
+test("entryFromRelease: null para tags que no son episodio-NNN", () => {
+  assert.equal(entryFromRelease({ tag_name: "v1.2.3", assets: [] }), null);
+  assert.equal(entryFromRelease(null), null);
+});
+
+test("entryFromRelease: null sin asset con filename válido", () => {
+  assert.equal(entryFromRelease({ tag_name: "episodio-015", assets: [{ name: "notas.txt" }] }), null);
+  assert.equal(entryFromRelease({ tag_name: "episodio-015", assets: [] }), null);
+});
+
+test("entryFromRelease: respeta AUDIO_RE (-dur gana en dedupe posterior)", () => {
+  const entry = entryFromRelease({
+    tag_name: "episodio-003",
+    assets: [{ name: "003-20260827-dur3623.mp3", size: 1, browser_download_url: "https://x/003.mp3" }],
+  });
+  assert.equal(entry.durSecs, 3623);
 });
 
 /* ── findProgramaAudio (con dir temporal) ── */

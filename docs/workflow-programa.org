@@ -223,10 +223,11 @@ Al pushear a ~main~:
 
 1. GH Actions corre ~just build~
 2. ~scripts/build-programa.mjs~:
-   - Busca archivos en ~materiales/programas/~ (locales)
-   - Si no hay locales (caso CI), descarga assets desde GitHub Releases
-   - Copia los audios a ~dist/programa/~ (mismas URLs de siempre:
-     ~/programa/NNN-....mp3~)
+   - Busca archivos en ~materiales/programas/~ (locales, dev): los copia a
+     ~dist/programa/~ (URLs ~~/programa/NNN-....mp3~~)
+   - Si no hay locales (caso CI): NO descarga nada — las páginas ya apuntan
+     directo a la URL de descarga del release (amend 2026-12-11: bundlear
+     ~15 mp3 ≈ 958MB~ hacía fallar el deploy de Pages; bd dl7)
    - Convierte ~dist/programa/index.html~ en un redirect (con ~noindex~)
      hacia ~/episodios/~
 3. ~scripts/build-episodes.mjs~ descubre la grabación de cada episodio por
@@ -255,7 +256,7 @@ después).
 | ~scripts/transcripcion-queue.mjs~ | Node.js | Cola de transcripciones (enqueue / run / status / retry) |
 | ~scripts/transcribir-programa.mjs~ | Node.js | Transcribe por tramos (whisper.cpp) → transcript + ~cortes.org~ |
 | ~scripts/install-transcripcion-timer~ | bash | Timer systemd user que drena la cola |
-| ~scripts/build-programa.mjs~ | Node.js | Copia/descarga audios a dist/programa/ + redirect de /programa/ |
+| ~scripts/build-programa.mjs~ | Node.js | Copia audios locales (dev) a dist/programa/ + redirect de /programa/; en CI no bundlear (URLs de release) |
 | ~scripts/lib/programa-audio.mjs~ | Node.js | Descubrimiento compartido de grabaciones (match por número) |
 
 ** 7. Archivos y directorios

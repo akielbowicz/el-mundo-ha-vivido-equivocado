@@ -33,8 +33,11 @@ episodio: un solo lugar por episodio, con todo el contexto.
   `build-episodes.mjs` un fallo de descubrimiento (p. ej. rate limit de la API
   de GitHub) es graceful: warning + páginas sin player — nunca rompe el build
   del sitio. Solo `build-programa.mjs` (que sí necesita los archivos) mantiene
-  el `exit(1)`. Los `.mp3` siguen viviendo y sirviéndose desde `dist/programa/`
-  (mismas URLs, sin duplicar archivos).
+  el `exit(1)`. *(Amend 2026-12-11, bd dl7: los mp3 descubiertos desde
+  releases ya NO se bundlean en `dist/programa/` — las páginas apuntan directo
+  al `browser_download_url`; en dev con locales se sigue copiando y sirviendo
+  `/programa/<file>`. El artifact de Pages con ~15 mp3 (~958MB) tiraba el
+  deploy con timeouts.)*
 - **`/programa/` pasa a redirigir:** `dist/programa/index.html` pasa a ser una
   página de redirect (meta refresh + link visible, sin JS-dependencia) hacia
   `/episodios/`, con `noindex` para que no aparezca en buscadores mientras
@@ -60,6 +63,7 @@ episodio: un solo lugar por episodio, con todo el contexto.
 - `scripts/build-programa.mjs`: usa la lib compartida; deja generar el listado
   y pasa a escribir el redirect + copiar/descargar audios.
 - Nuevo `scripts/lib/programa-audio.mjs` (+ tests unitarios en `check-tests`).
-- Sin cambios de URLs para los `.mp3`; `/programa/` no se elimina, redirige.
+- ~~Sin cambios de URLs para los `.mp3`~~ *(amend 2026-12-11: en CI las URLs
+  pasan a ser las del release; ver arriba)*; `/programa/` no se elimina, redirige.
 - El sitemap ya excluye stubs de redirect (`build-sitemap.mjs:41`) y
   `check-html`/a11y validan el markup nuevo vía pre-commit/pre-push.

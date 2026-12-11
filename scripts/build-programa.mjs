@@ -7,12 +7,11 @@
  * merge-programa-into-episodes).
  *
  * Fuente de episodios (en orden de prioridad):
- *   1. Archivos locales en materiales/programas/ (001-20260813.mp3)
- *   2. Si no hay locales: assets de los releases de GitHub (caso CI,
- *      donde la carpeta materiales/ no se commitea)
- *
- * Los audios se copian a dist/programa/ y se sirven desde el propio sitio
- * (los episodios los embeben via /programa/<file>, misma URL de siempre).
+ *   1. Archivos locales en materiales/programas/ (dev): se copian a
+ *      dist/programa/ para que /programa/<file> siga sirviendo.
+ *   2. Releases de GitHub (CI): NO se descargan ni se bundlean — las páginas
+ *      apuntan directo a la URL de descarga del release (entryFromRelease).
+ *      Bundlear ~15 mp3 (~958MB) hacía fallar el deploy de Pages (bd dl7).
  *
  * A diferencia de build-episodes.mjs, acá un fallo del descubrimiento SÍ
  * rompe el build (exit 1): este script necesita los archivos reales.
@@ -20,29 +19,11 @@
  * Usage: node scripts/build-programa.mjs
  */
 
-import { mkdirSync, copyFileSync, writeFileSync, existsSync } from "node:fs";
+import { mkdirSync, copyFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { execSync } from "node:child_process";
 import { listProgramaAudio } from "./lib/programa-audio.mjs";
 
 const OUT_DIR = "dist/programa";
-
-/* ── Descarga de assets desde releases (caso CI) ── */
-
-function fetchAssets(episodios) {
-  console.log("  Descargando assets de releases...");
-  mkdirSync(OUT_DIR, { recursive: true });
-
-  for (const ep of episodios) {
-    const dest = join(OUT_DIR, ep.file);
-    if (existsSync(dest)) {
-      console.log(`  (ya existe ${ep.file}, skip)`);
-      continue;
-    }
-    console.log(`  Descargando ${ep.file}...`);
-    execSync(`curl -fsL "${ep.downloadUrl}" -o "${dest}"`);
-  }
-}
 
 /* ── Redirect page ── */
 
@@ -79,14 +60,18 @@ async function main() {
   const episodios = await listProgramaAudio({ graceful: false });
 
   if (episodios.length > 0) {
-    mkdirSync(OUT_DIR, { recursive: true });
     if (episodios[0].source === "local") {
+      mkdirSync(OUT_DIR, { recursive: true });
       for (const ep of episodios) {
         copyFileSync(ep.srcPath, join(OUT_DIR, ep.file));
       }
       console.log(`  ${episodios.length} audio(s) local(es) copiado(s) a dist/programa/.`);
     } else {
-      fetchAssets(episodios);
+      // Release-source: las páginas ya apuntan al browser_download_url —
+      // nada que copiar/descargar (artifact de Pages chico).
+      console.log(
+        `  ${episodios.length} audio(s) servidos desde releases (no se bundlean en dist/).`,
+      );
     }
   } else {
     console.log("  No hay episodios publicados — solo redirect.");

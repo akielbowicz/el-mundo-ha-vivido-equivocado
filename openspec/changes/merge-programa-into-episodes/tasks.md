@@ -27,3 +27,11 @@
       página (comportamiento esperado — corregir también el pendiente de la
       línea 83)
 - [x] 1.7 Tests + `just check` completo verde
+
+## Amend 2026-12-11 (bd dl7 — deploy timeout por artifact 958MB)
+
+- [x] A.1 `entryFromRelease` (lib pura, testeada): la URL pública del episodio
+      es el `browser_download_url` del release; no depende de `dist/programa/`
+- [x] A.2 `build-programa.mjs`: modo release ya no descarga assets (solo
+      redirect); modo local (dev) copia como siempre
+- [x] A.3 Spec y proposal actualizados (escenarios de audio CI/dev)

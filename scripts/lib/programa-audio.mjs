@@ -6,8 +6,11 @@
  *
  * Fuentes (en orden de prioridad):
  *   1. Archivos locales en materiales/programas/ (001-20260813.mp3)
- *   2. Si no hay locales: assets de los releases de GitHub (caso CI,
- *      donde la carpeta materiales/ no se commitea)
+ *      → url "/programa/<file>" (dev: build-programa los copia a dist/)
+ *   2. Si no hay locales (CI): assets de los releases de GitHub
+ *      → url browser_download_url (el player apunta al release;
+ *         dist/programa/ NO los bundlear: el artifact de Pages con 15
+ *         mp3 (~958MB) excedía el límite práctico del deploy — bd dl7)
  *
  * El número de episodio (prefijo del .md en sitio/episodios/, p. ej.
  * "001-casas-hecker.md" → 1) se matchea con el número del audio
@@ -96,6 +99,28 @@ function listLocalEpisodes(srcDir) {
   return dedupeEpisodes(entries);
 }
 
+/** Entry desde un release de GitHub (puro, sin fetch — testeable). */
+export function entryFromRelease(release) {
+  if (!release?.tag_name?.startsWith("episodio-")) return null;
+  const num = parseInt(release.tag_name.replace("episodio-", ""), 10);
+  const asset = release.assets?.find((a) => AUDIO_RE.test(a.name));
+  if (!asset) return null;
+  const parsed = parseAudioFilename(asset.name);
+  if (!parsed) return null;
+  // La URL pública ES la del release: el player y la descarga apuntan directo
+  // al asset de GitHub y dist/programa/ deja de bundlear los mp3 (el artifact
+  // de Pages con 15 audios excedía el límite práctico de deploy — ver bd dl7).
+  return {
+    ...parsed,
+    num, // del tag, por si el filename difiere
+    file: asset.name,
+    sizeMb: (asset.size / (1024 * 1024)).toFixed(1),
+    url: asset.browser_download_url,
+    source: "release",
+    downloadUrl: asset.browser_download_url,
+  };
+}
+
 async function listReleaseEpisodes() {
   console.log("  programa-audio: no hay locales — consultando releases de GitHub...");
 
@@ -107,28 +132,7 @@ async function listReleaseEpisodes() {
   }
 
   const releases = await res.json();
-  const entries = [];
-
-  for (const r of releases) {
-    if (!r.tag_name?.startsWith("episodio-")) continue;
-    const num = parseInt(r.tag_name.replace("episodio-", ""), 10);
-    const asset = r.assets?.find((a) => AUDIO_RE.test(a.name));
-    if (!asset) continue;
-
-    const parsed = parseAudioFilename(asset.name);
-    if (!parsed) continue;
-    entries.push({
-      ...parsed,
-      num, // del tag, por si el filename difiere
-      file: asset.name,
-      sizeMb: (asset.size / (1024 * 1024)).toFixed(1),
-      url: `/programa/${asset.name}`,
-      source: "release",
-      downloadUrl: asset.browser_download_url,
-    });
-  }
-
-  return dedupeEpisodes(entries);
+  return dedupeEpisodes(releases.map(entryFromRelease).filter(Boolean));
 }
 
 /* ── Descubrimiento (cacheado por proceso) ── */

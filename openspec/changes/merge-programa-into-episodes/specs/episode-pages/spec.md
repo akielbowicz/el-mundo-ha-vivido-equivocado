@@ -53,8 +53,11 @@ fallback.
 ## ADDED Requirements
 
 ### Requirement: Programa page redirects to episodes
-The `/programa/` URL SHALL serve a redirect page to `/episodios/` while program
-audio files remain served from their existing URLs.
+The `/programa/` URL SHALL serve a redirect page to `/episodios/`. Program
+audio discovered from GitHub Releases SHALL be embedded by direct
+`browser_download_url` (no bundling into `dist/programa/` — the Pages artifact
+with ~15 mp3s exceeded the practical deploy limit); local recordings (dev)
+keep being copied to `dist/programa/` and served at `/programa/<file>`.
 
 #### Scenario: Redirect page
 - **GIVEN** a visitor opens `/programa/`
@@ -68,7 +71,17 @@ audio files remain served from their existing URLs.
 - **WHEN** `/programa/index.html` is walked
 - **THEN** it is excluded from sitemap.xml (meta-refresh stub detection)
 
-#### Scenario: Audio URLs unchanged
-- **GIVEN** a programa recording `001-20260813.mp3`
-- **WHEN** the site is built
-- **THEN** the file is served at `/programa/001-20260813.mp3`
+#### Scenario: Audio served from the release (CI, no locals)
+- **GIVEN** a programa recording published as release asset
+  `episodio-015/015-20261210-dur3840.mp3`
+- **WHEN** the site is built without `materiales/` (CI)
+- **THEN** the episode page embeds the asset's `browser_download_url` directly
+  (player + download link)
+- **AND** `build-programa` does not download or copy the audio into
+  `dist/programa/` (only the redirect page lives there)
+
+#### Scenario: Audio served locally (dev, with locals)
+- **GIVEN** a programa recording `001-20260813.mp3` under `materiales/programas/`
+- **WHEN** the site is built locally
+- **THEN** the file is copied to `dist/programa/001-20260813.mp3` and served
+  at `/programa/001-20260813.mp3`
