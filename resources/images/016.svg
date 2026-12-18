@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Portada 016.svg — El mundo ha vivido equivocado
+  Episodio: Episodio 16 (César Aira · Leila Guerriero · Sebastián Pandolfelli)
+
+  Composición: una máquina de escribir con la hoja en el carro ("Escribir",
+  de Guerriero), una moneda solitaria al costado ("Pobreza", de Aira) y una
+  flecha circular ("Segunda Vuelta", de Pandolfelli). Tres textos en torno a
+  lo mismo: escribir.
+
+  Estructura (capas Inkscape, de abajo hacia arriba):
+    fondo       → gradiente base
+    marco       → borde interior fino
+    decoracion  → ZONA LIBRE: ilustración de la tapa
+    titulo      → título + autores (no mover de y=150/180 sin ajustar decoracion)
+    badge       → número de episodio
+
+  Paleta usada: sepia-papel
+    fondo  #2a2118 → #3a2d20
+    acento #d9b380 → #ecd9ae
+  Contraste texto/fondo: >8:1 (WCAG AA ≥ 4.5:1)
+-->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" viewBox="0 0 400 400" width="400" height="400">
+  <title>Episodio 16</title>
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#2a2118"/>
+      <stop offset="100%" style="stop-color:#3a2d20"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#d9b380"/>
+      <stop offset="100%" style="stop-color:#ecd9ae"/>
+    </linearGradient>
+  </defs>
+
+  <g inkscape:groupmode="layer" id="fondo" inkscape:label="fondo">
+    <rect width="400" height="400" rx="8" fill="url(#bg)"/>
+  </g>
+
+  <g inkscape:groupmode="layer" id="marco" inkscape:label="marco">
+    <rect x="20" y="20" width="360" height="360" rx="6" fill="none" stroke="url(#accent)" stroke-width="1.5" opacity="0.4"/>
+    <rect x="60" y="100" width="280" height="2" fill="url(#accent)" opacity="0.6"/>
+    <rect x="60" y="298" width="280" height="2" fill="url(#accent)" opacity="0.6"/>
+  </g>
+
+  <!-- ZONA LIBRE para ilustración: la máquina de escribir, la moneda y la segunda vuelta -->
+  <g inkscape:groupmode="layer" id="decoracion" inkscape:label="decoracion">
+    <!-- hoja en el carro: la página que recién empieza -->
+    <g>
+      <rect x="186" y="185" width="28" height="22" fill="url(#accent)" opacity="0.14"/>
+      <rect x="186" y="185" width="28" height="22" fill="none" stroke="url(#accent)" stroke-width="1.4" opacity="0.85"/>
+      <path d="M 190 192 H 210" stroke="url(#accent)" stroke-width="1" opacity="0.5"/>
+      <path d="M 190 196 H 208" stroke="url(#accent)" stroke-width="1" opacity="0.5"/>
+      <path d="M 190 200 H 205" stroke="url(#accent)" stroke-width="1" opacity="0.5"/>
+    </g>
+    <!-- carro + perillas -->
+    <rect x="160" y="206" width="80" height="6" rx="2" fill="url(#accent)" opacity="0.25"/>
+    <rect x="160" y="206" width="80" height="6" rx="2" fill="none" stroke="url(#accent)" stroke-width="1.3" opacity="0.85"/>
+    <circle cx="154" cy="209" r="4" fill="none" stroke="url(#accent)" stroke-width="1.4" opacity="0.8"/>
+    <circle cx="246" cy="209" r="4" fill="none" stroke="url(#accent)" stroke-width="1.4" opacity="0.8"/>
+    <!-- cuerpo + teclas -->
+    <rect x="166" y="212" width="68" height="22" rx="3" fill="url(#accent)" opacity="0.12"/>
+    <rect x="166" y="212" width="68" height="22" rx="3" fill="none" stroke="url(#accent)" stroke-width="1.5" opacity="0.85"/>
+    <circle cx="200" cy="218" r="3.5" fill="none" stroke="url(#accent)" stroke-width="1.2" opacity="0.7"/>
+    <g fill="url(#accent)" opacity="0.7">
+      <circle cx="178" cy="225" r="1.6"/>
+      <circle cx="188" cy="225" r="1.6"/>
+      <circle cx="198" cy="225" r="1.6"/>
+      <circle cx="208" cy="225" r="1.6"/>
+      <circle cx="218" cy="225" r="1.6"/>
+      <circle cx="183" cy="230" r="1.6"/>
+      <circle cx="193" cy="230" r="1.6"/>
+      <circle cx="203" cy="230" r="1.6"/>
+      <circle cx="213" cy="230" r="1.6"/>
+    </g>
+    <!-- patas -->
+    <rect x="170" y="234" width="8" height="3" rx="1" fill="url(#accent)" opacity="0.6"/>
+    <rect x="222" y="234" width="8" height="3" rx="1" fill="url(#accent)" opacity="0.6"/>
+    <!-- la moneda solitaria: pobreza -->
+    <g opacity="0.75">
+      <circle cx="134" cy="212" r="6.5" fill="none" stroke="url(#accent)" stroke-width="1.4"/>
+      <circle cx="134" cy="212" r="3.5" fill="none" stroke="url(#accent)" stroke-width="1" stroke-dasharray="2 1.6"/>
+    </g>
+    <!-- segunda vuelta: flecha circular -->
+    <g opacity="0.7">
+      <path d="M 250 204 A 13 13 0 1 1 263 191" fill="none" stroke="url(#accent)" stroke-width="1.4" stroke-dasharray="3.5 2.5" stroke-linecap="round"/>
+      <path d="M 259 187 L 264.5 190.5 L 259.5 194" fill="none" stroke="url(#accent)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+
+  <g inkscape:groupmode="layer" id="titulo" inkscape:label="titulo">
+    <text x="200" y="150" text-anchor="middle" fill="url(#accent)" font-family="Georgia, serif" font-size="22" font-weight="bold">Episodio 16</text>
+    <text x="200" y="180" text-anchor="middle" fill="#ecd9ae" font-family="Georgia, serif" font-size="9.5" opacity="0.7">César Aira · Leila Guerriero · Sebastián Pandolfelli</text>
+  </g>
+
+  <g inkscape:groupmode="layer" id="badge" inkscape:label="badge">
+    <rect x="140" y="268" width="120" height="24" rx="12" fill="url(#accent)" opacity="0.2"/>
+    <text x="200" y="285" text-anchor="middle" fill="url(#accent)" font-family="sans-serif" font-size="11" font-weight="600">EPISODIO 16</text>
+  </g>
+</svg>
