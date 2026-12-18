@@ -21,6 +21,21 @@ export const SHOW = {
 };
 
 /**
+ * Pausa temporal del programa (receso de fin de año 2026/27).
+ *
+ * Mientras `activa` es true, live-banner.js muestra el mensaje en vez del
+ * horario de próxima emisión — y el markup estático de los 5 templates
+ * (scripts/*-template.html) dice lo mismo para visitas sin JS.
+ *
+ * Al volver el programa: `activa: false` acá + revertir el bloque del
+ * aside en los templates (misma dirá el issue de beads de reactivación).
+ */
+export const PAUSA = {
+  activa: true,
+  mensaje: "Estamos de pausa por las fiestas — volvemos pronto con más cuentos",
+};
+
+/**
  * Estado de la emisión respecto de `now`.
  *
  * @param {Date} now

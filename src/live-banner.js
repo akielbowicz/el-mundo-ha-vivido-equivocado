@@ -6,10 +6,12 @@
  *   - estado "live":  el programa está al aire (jueves 22:00–23:00 UTC)
  *   - estado "next":  muestra la próxima emisión en la hora LOCAL del visitante
  *     (Intl.DateTimeFormat con la timezone del browser — DST-proof)
+ *   - estado "pausa": receso de fin de año (toggle PAUSA en live-schedule.js);
+ *     mensaje fijo, CTA → /episodios/, nunca entra en estado "live"
  * Refresca cada minuto mientras la pestaña está visible.
  */
 
-import { nextBroadcast, formatNextEmission, formatCountdown, isSameLocalDay } from "./live-schedule.mjs";
+import { nextBroadcast, formatNextEmission, formatCountdown, isSameLocalDay, PAUSA } from "./live-schedule.mjs";
 
 const REFRESH_MS = 60_000;
 
@@ -29,6 +31,16 @@ function render() {
   const ctaEl = banner.querySelector(".live-cta");
   const extraEl = banner.querySelector(".live-extra");
   if (!infoEl || !ctaEl) return;
+
+  // receso de fin de año: mensaje fijo, sin horario ni estado "en vivo"
+  if (PAUSA.activa) {
+    banner.setAttribute("data-state", "pausa");
+    infoEl.textContent = PAUSA.mensaje;
+    if (extraEl) extraEl.textContent = "";
+    ctaEl.textContent = "Escuchar episodios";
+    ctaEl.closest("a")?.setAttribute("href", "/episodios/");
+    return;
+  }
 
   const { status, startsAt } = nextBroadcast(new Date());
 

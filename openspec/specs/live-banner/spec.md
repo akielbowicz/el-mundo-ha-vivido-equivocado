@@ -28,6 +28,23 @@ horaria local del visitante, sin offsets hardcodeados.
 - **WHEN** cruza el momento de inicio o fin de la ventana en vivo
 - **THEN** el banner actualiza su estado sin recargar la página
 
+### Requirement: Pausa por receso
+El banner SHALL soportar un estado de pausa (toggle `PAUSA` en `live-schedule.js`)
+para los períodos sin emisiones — por ejemplo, el receso de fin de año.
+
+#### Scenario: Sin JavaScript durante la pausa
+- **GIVEN** `PAUSA.activa === true` en `live-schedule.js`
+- **WHEN** un visitante sin JavaScript carga cualquier página
+- **THEN** el banner muestra el mensaje de pausa (fiestas) sin horario de emisión
+- **AND** el enlace del banner apunta a `/episodios/`
+
+#### Scenario: Con JavaScript durante la pausa
+- **GIVEN** `PAUSA.activa === true`
+- **WHEN** se carga la página en cualquier día u hora
+- **THEN** el banner muestra `data-state="pausa"` con el mensaje de `PAUSA.mensaje`
+- **AND** nunca muestra "Próxima emisión" ni el estado "en vivo"
+- **AND** el CTA del banner es "Escuchar episodios" con enlace a `/episodios/`
+
 ### Requirement: Estado en vivo
 El banner SHALL indicar cuando el programa está al aire (jueves 22:00–23:00 UTC).
 

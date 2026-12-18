@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { nextBroadcast, formatNextEmission, formatCountdown, isSameLocalDay, SHOW } from "./live-schedule.js";
+import { nextBroadcast, formatNextEmission, formatCountdown, isSameLocalDay, SHOW, PAUSA } from "./live-schedule.js";
 
 const d = (iso) => new Date(iso);
 
@@ -58,6 +58,18 @@ test("la hora local del visitante no afecta el cómputo UTC", () => {
 
 test("SHOW expone la URL de la radio", () => {
   assert.equal(SHOW.url, "https://suipacha.gob.ar/radio/");
+});
+
+test("PAUSA: toggle de receso con mensaje", () => {
+  assert.equal(typeof PAUSA.activa, "boolean");
+  assert.ok(PAUSA.mensaje.length > 0, "el mensaje de pausa no puede ser vacío");
+});
+
+test("PAUSA no altera el cómputo del schedule (es solo configuración)", () => {
+  // nextBroadcast sigue siendo matemática pura: same input → same output
+  // (el branching por PAUSA vive en live-banner.js, no acá)
+  const utc = nextBroadcast(d("2026-08-27T22:30:00Z"));
+  assert.equal(utc.status, "live");
 });
 
 const BA = { timeZone: "America/Argentina/Buenos_Aires" };
